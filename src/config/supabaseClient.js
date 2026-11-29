@@ -34,11 +34,20 @@ export const supabase = isSupabaseConfigured
               signal: options.signal || controller.signal,
             });
             clearTimeout(timer);
+
+            // If proxy returns 404 (e.g. on Vercel without proxy rewrite), transparently fallback directly to Supabase Cloud
+            if (!res.ok && res.status === 404 && typeof url === 'string' && url.includes('/supabase-api')) {
+              console.warn('[SupabaseClient] /supabase-api returned 404, falling back to direct Supabase endpoint.');
+              const fallbackUrl = url.replace(window.location.origin + '/supabase-api', directSupabaseUrl);
+              return fetch(fallbackUrl, options);
+            }
+
             return res;
           } catch (err) {
             clearTimeout(timer);
-            // If proxy fails or returns error, fallback directly to direct Supabase URL
+            // If proxy fails or times out, fallback directly to direct Supabase URL
             if (typeof url === 'string' && url.includes('/supabase-api')) {
+              console.warn('[SupabaseClient] Proxy error, falling back to direct Supabase endpoint:', err.message);
               const fallbackUrl = url.replace(window.location.origin + '/supabase-api', directSupabaseUrl);
               return fetch(fallbackUrl, options);
             }

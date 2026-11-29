@@ -7,8 +7,13 @@ const directSupabaseUrl = env.VITE_SUPABASE_URL || 'https://tnhwrgrmfkdulbkzvhdn
 const isBrowser = typeof window !== 'undefined';
 const supabaseUrl = isBrowser ? (window.location.origin + '/supabase-api') : directSupabaseUrl;
 
-// Use Service Role Key in Admin Panel to bypass RLS, fallback to Anon Key if missing
-const supabaseKey = env.VITE_SUPABASE_SERVICE_ROLE_KEY || env.VITE_SUPABASE_ANON_KEY;
+// Default fallback public Anon Key for client connections when environment variables are not injected in CI/Vercel
+const DEFAULT_ANON_KEY =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRuaHdyZ3JtZmtkdWxia3p2aGRuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4ODM5MTAsImV4cCI6MjExMTQ1OTkxMH0.NdVpmUL48w7bjSFON1SYhfXhKHD1oUpVuL31frbBbnU';
+
+// Use Service Role Key in Admin Panel if available, fallback to Anon Key
+const supabaseKey =
+  env.VITE_SUPABASE_SERVICE_ROLE_KEY || env.VITE_SUPABASE_ANON_KEY || DEFAULT_ANON_KEY;
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseKey);
 
